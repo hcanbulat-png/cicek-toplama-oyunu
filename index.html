@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>Çiçek Toplama Yarışı! (Mobil Uyumlu)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none; /* iOS için metin seçmeyi engelleme */
+            -webkit-touch-callout: none; /* iOS için uzun basınca menü açılmasını engelleme */
+            touch-action: none; /* Sayfa kaydırma ve zoom hareketlerini tamamen devre dışı bırakır */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: fixed; /* iOS ekran esnemelerini önler */
+            width: 100%;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            border: 5px solid #81C784;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #2E7D32;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0px #E8F5E9;
+        }
+
+        h2 {
+            font-family: 'Fredoka One', cursive;
+            color: #388E3C;
+            font-size: 2rem;
+        }
+
+        .input-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        label {
+            font-size: 1.2rem;
+            color: #4D4D4D;
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 900;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 3px solid #A5D6A7;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Nunito', sans-serif;
+            font-weight: bold;
+        }
+
+        input[type="text"]:focus {
+            border-color: #2E7D32;
+            box-shadow: 0 0 10px rgba(46, 125, 50, 0.2);
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.5rem;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #388E3C;
+            transition: all 0.1s;
+            margin-top: 20px;
+            -webkit-tap-highlight-color: transparent; /* iOS tıklandığında gri gölgeyi kaldırır */
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        button:active {
+            box-shadow: 0 2px 0 #388E3C;
+            transform: translateY(6px);
+        }
+
+        #game-screen {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #E8F5E9;
+        }
+
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 900;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px;
+            border-bottom: 5px solid #81C784;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .hud-box {
+            background: #FFF;
+            padding: 8px 15px;
+            border-radius: 15px;
+            border: 3px solid #4CAF50;
+            box-shadow: 0 4px 0 #4CAF50;
+        }
+
+        /* Çiçek ve Sayı Tasarımı */
+        .flower-target {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 50%;
+            font-family: 'Fredoka One', cursive;
+            color: white;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+            font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* CSS ile Çiçek Yaprakları Efekti */
+        .flower-target::before {
+            content: '';
+            position: absolute;
+            width: 130%;
+            height: 130%;
+            background-image: 
+                radial-gradient(circle, var(--petal-color) 60%, transparent 65%),
+                radial-gradient(circle, var(--petal-color) 60%, transparent 65%),
+                radial-gradient(circle, var(--petal-color) 60%, transparent 65%),
+                radial-gradient(circle, var(--petal-color) 60%, transparent 65%);
+            background-position: 0 0, 100% 0, 0 100%, 100% 100%;
+            background-size: 55% 55%;
+            background-repeat: no-repeat;
+            z-index: -1;
+            border-radius: 50%;
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+        /* iPad/Dokunmatik ekran için boyutları parmak yapısına göre optimize ettik */
+        .size-lg { width: 2.2cm; height: 2.2cm; font-size: 1.8rem; }
+        .size-md { width: 1.7cm; height: 1.7cm; font-size: 1.4rem; }
+        .size-sm { width: 1.3cm; height: 1.3cm; font-size: 1.1rem; } /* Çocuk parmağı ıskalamasın diye büyütüldü */
+
+        #round-screen, #winner-screen {
+            display: none;
+        }
+
+        .champion-title {
+            font-size: 4rem;
+            color: #2E7D32;
+            animation: bounce 0.5s infinite alternate;
+            text-shadow: 4px 4px 0px #C8E6C9;
+        }
+
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+        .score-list {
+            margin: 20px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            list-style: none;
+            padding: 0;
+        }
+
+        .score-list li {
+            background: #F1F8E9;
+            padding: 15px;
+            margin: 8px 0;
+            border-radius: 15px;
+            border: 2px solid #C8E6C9;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen" class="container">
+        <h1>Çiçek Bahçesi 🌸</h1>
+        <div class="input-group">
+            <label for="p1-name">🌸 1. Oyuncu Adı:</label>
+            <input type="text" id="p1-name" placeholder="Adını yaz..." value="Oyuncu 1">
+        </div>
+        <div class="input-group">
+            <label for="p2-name">🌸 2. Oyuncu Adı:</label>
+            <input type="text" id="p2-name" placeholder="Adını yaz..." value="Oyuncu 2">
+        </div>
+        <button id="start-btn">Oyunu Başlat! 🚀</button>
+    </div>
+
+    <div id="round-screen" class="container">
+        <h2 id="round-title">Sıra Kimde?</h2>
+        <p id="round-desc" style="font-size: 1.3rem; font-weight: bold;"></p>
+        <button id="round-btn">Turu Başlat 🎮</button>
+    </div>
+
+    <div id="game-screen">
+        <div class="hud">
+            <div class="hud-box" id="hud-player">Oyuncu: -</div>
+            <div class="hud-box" id="hud-attempt">Deneme: 1/3</div>
+            <div class="hud-box" id="hud-timer" style="color: red;">Süre: 10</div>
+            <div class="hud-box" id="hud-score">Bu Tur: 0</div>
+        </div>
+        <div id="numbers-container"></div>
+    </div>
+
+    <div id="winner-screen" class="container">
+        <h1 class="champion-title">ŞAMPİYON 🏆</h1>
+        <h2 id="winner-name" style="color: #2E7D32; font-size: 2.5rem;">-</h2>
+        <ul class="score-list">
+            <li id="p1-final-score">-</li>
+            <li id="p2-final-score">-</li>
+        </ul>
+        <button id="restart-btn">Yeniden Oyna 🔄</button>
+    </div>
+
+    <script>
+        let player1 = { name: "", attempts: [], totalScore: 0 };
+        let player2 = { name: "", attempts: [], totalScore: 0 };
+        
+        let currentPlayer = null;
+        let currentAttempt = 1;
+        let gameTimer = 10;
+        let currentRoundScore = 0;
+        
+        let timerInterval;
+        let flowerSpawnInterval;
+        
+        const centerColors = ['#FF7676', '#FFB952', '#00BCD4', '#9C27B0', '#E91E63'];
+        const petalColors = ['#FFEB3B', '#FFCDD2', '#B2EBF2', '#E1BEE7', '#FFE082'];
+        const sizes = ['size-sm', 'size-md', 'size-lg'];
+
+        // Dokunmatik ve tıklama uyumlu buton dinleyicileri
+        function addUniversalListener(elementId, callback) {
+            const el = document.getElementById(elementId);
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); callback(); }, {passive: false});
+            el.addEventListener('click', (e) => { callback(); });
+        }
+
+        window.onload = function() {
+            addUniversalListener('start-btn', startGame);
+            addUniversalListener('round-btn', startNextAttempt);
+            addUniversalListener('restart-btn', restartGame);
+        };
+
+        function startGame() {
+            player1.name = document.getElementById('p1-name').value.trim() || "Oyuncu 1";
+            player2.name = document.getElementById('p2-name').value.trim() || "Oyuncu 2";
+            
+            player1.attempts = []; player1.totalScore = 0;
+            player2.attempts = []; player2.totalScore = 0;
+            
+            currentPlayer = player1;
+            currentAttempt = 1;
+            
+            document.getElementById('start-screen').style.display = 'none';
+            showRoundScreen();
+        }
+
+        function showRoundScreen() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('round-screen').style.display = 'block';
+            
+            document.getElementById('round-title').innerText = `Sıra: ${currentPlayer.name}`;
+            document.getElementById('round-desc').innerText = `Deneme: ${currentAttempt} / 3\nÇiçeklerin üzerine parmağınla dokunarak puanları topla!`;
+            document.getElementById('round-btn').innerText = `${currentAttempt}. Denemeyi Başlat 🚀`;
+        }
+
+        function startNextAttempt() {
+            document.getElementById('round-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            
+            document.getElementById('hud-player').innerText = `Oyuncu: ${currentPlayer.name}`;
+            document.getElementById('hud-attempt').innerText = `Deneme: ${currentAttempt}/3`;
+            
+            currentRoundScore = 0;
+            gameTimer = 10;
+            document.getElementById('hud-timer').innerText = `Süre: ${gameTimer}`;
+            document.getElementById('hud-score').innerText = `Bu Tur: ${currentRoundScore}`;
+            
+            document.getElementById('numbers-container').innerHTML = '';
+
+            timerInterval = setInterval(() => {
+                gameTimer--;
+                document.getElementById('hud-timer').innerText = `Süre: ${gameTimer}`;
+                if(gameTimer <= 0) {
+                    endAttempt();
+                }
+            }, 1000);
+
+            spawnFlower();
+            flowerSpawnInterval = setInterval(spawnFlower, 450); // Çiçek çıkma hızını parmak hassasiyetine göre hafifçe artırdık
+        }
+
+        function spawnFlower() {
+            const container = document.getElementById('numbers-container');
+            const flower = document.createElement('div');
+            flower.classList.add('flower-target');
+            
+            const randomSize = sizes[Math.floor(Math.random() * sizes.length)];
+            flower.classList.add(randomSize);
+            
+            const value = Math.floor(Math.random() * 9) + 1;
+            flower.innerText = value;
+            
+            const centerColor = centerColors[Math.floor(Math.random() * centerColors.length)];
+            const petalColor = petalColors[Math.floor(Math.random() * petalColors.length)];
+            flower.style.backgroundColor = centerColor;
+            flower.style.setProperty('--petal-color', petalColor);
+            
+            // Üst kısımdaki HUD skor tabelasına çarpmaması için güvenli alan tanımı
+            const x = Math.random() * (window.innerWidth - 120) + 20;
+            const y = Math.random() * (window.innerHeight - 220) + 140; 
+            flower.style.left = x + 'px';
+            flower.style.top = y + 'px';
+            
+            // PUAN KAZANMA FONKSİYONU
+            function collect() {
+                if(flower.dataset.collected) return; // Çift dokunmayı engelle
+                flower.dataset.collected = true;
+                
+                currentRoundScore += value;
+                document.getElementById('hud-score').innerText = `Bu Tur: ${currentRoundScore}`;
+                flower.remove();
+            }
+
+            // IPAD VE DOKUNMATİK EKRAN DESTEĞİ (touchstart: Parmağın ekrana değdiği an)
+            flower.addEventListener('touchstart', function(e) {
+                e.preventDefault(); // Ekranın kaymasını engelle
+                collect();
+            }, {passive: false});
+
+            // Masaüstü testleri için normal tıklama desteği de kalıyor
+            flower.addEventListener('mousedown', function(e) {
+                collect();
+            });
+
+            container.appendChild(flower);
+            
+            // 1.5 saniye sonra kendi kendine silinme
+            setTimeout(() => {
+                if(flower.parentNode) {
+                    flower.remove();
+                }
+            }, 1500);
+        }
+
+        function endAttempt() {
+            clearInterval(timerInterval);
+            clearInterval(flowerSpawnInterval);
+            
+            currentPlayer.attempts.push(currentRoundScore);
+            currentPlayer.totalScore += currentRoundScore;
+
+            if (currentPlayer === player1) {
+                if (currentAttempt < 3) {
+                    currentAttempt++;
+                    showRoundScreen();
+                } else {
+                    currentPlayer = player2;
+                    currentAttempt = 1;
+                    showRoundScreen();
+                }
+            } else {
+                if (currentAttempt < 3) {
+                    currentAttempt++;
+                    showRoundScreen();
+                } else {
+                    showWinnerScreen();
+                }
+            }
+        }
+
+        function showWinnerScreen() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('winner-screen').style.display = 'block';
+            
+            const titleEl = document.querySelector('.champion-title');
+            const winnerNameEl = document.getElementById('winner-name');
+            
+            if(player1.totalScore > player2.totalScore) {
+                titleEl.innerText = "ŞAMPİYON 🏆";
+                winnerNameEl.innerText = player1.name;
+            } else if(player2.totalScore > player1.totalScore) {
+                titleEl.innerText = "ŞAMPİYON 🏆";
+                winnerNameEl.innerText = player2.name;
+            } else {
+                titleEl.innerText = "BERABERLİK! 🤝";
+                winnerNameEl.innerText = "Dostluk Kazandı!";
+            }
+            
+            document.getElementById('p1-final-score').innerText = `${player1.name}: ${player1.totalScore} Puan (Turlar: ${player1.attempts.join(', ')})`;
+            document.getElementById('p2-final-score').innerText = `${player2.name}: ${player2.totalScore} Puan (Turlar: ${player2.attempts.join(', ')})`;
+        }
+
+        function restartGame() {
+            document.getElementById('winner-screen').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
